@@ -101,7 +101,9 @@ def _runs(nodes):
                 color = attrs.get("color")
                 if isinstance(color, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", color):
                     style["color"] = color
-                if attrs.get("fontFamily") == "LXGWWenKai":
+                if attrs.get("fontFamily") in ("Literata", "Literata Regular"):
+                    style["font"] = attrs["fontFamily"]
+                elif attrs.get("fontFamily") == "LXGWWenKai":
                     style["font"] = "霞鹜文楷 轻便版"
             elif kind == "highlight":
                 color = attrs.get("color")
@@ -127,7 +129,7 @@ def _runs(nodes):
 
 
 def _asset_name(src, draft_id):
-    prefix = f"/draft-assets/{draft_id}/"
+    prefix = f"/draft-assets/en/{draft_id}/" if isinstance(src, str) and src.startswith('/draft-assets/en/') else f"/draft-assets/{draft_id}/"
     if not isinstance(src, str) or not src.startswith(prefix):
         raise EditorError("图片必须从本地编辑器添加")
     name = src[len(prefix):]
@@ -302,20 +304,38 @@ from covers import CoverStoreMixin
 
 
 class LibraryEditorStore(CoverStoreMixin):
-    def __init__(self, root=ROOT):
+    def __init__(self, root=ROOT, language="zh"):
         self.root = Path(root)
-        self.data = self.root / "library" / "data" / "library.json"
-        self.drafts = self.root / "library" / "editor-drafts"
-        self.backups = self.root / "library" / "editor-backups"
-        self.images = self.root / "library" / "images"
-        self._publish_lock = threading.Lock()
+        self.language = language
+        self.library_dir = "library-en" if language == "en" else "library"
+        self.data = self.root / self.library_dir / "data" / "library.json"
+        self.drafts = self.root / self.library_dir / "editor-drafts"
+        self.backups = self.root / self.library_dir / "editor-backups"
+        self.images = self.root / self.library_dir / "images"
+        self._publish_lock = threading.RLock()
+        if language == "en":
+            self.import_sample_drafts()
+
+    def import_sample_drafts(self):
+        marker = self.drafts / '.samples-imported'
+        seed = self.root / 'library-en' / 'sample-drafts.json'
+        if marker.exists() or not seed.exists():
+            return
+        for draft in json.loads(seed.read_text(encoding='utf-8')):
+            if not self.draft_path(draft['id']).exists():
+                atomic_write(self.draft_path(draft['id']), json_bytes(draft))
+        atomic_write(marker, b'imported\n')
+
+    def asset_url(self, draft_id, name):
+        namespace = 'en/' if self.language == 'en' else ''
+        return f'/draft-assets/{namespace}{draft_id}/{name}'
 
     def cleanup_backups(self):
         """Remove only untouched editor-created backups after 30 full days."""
         if not self.backups.is_dir() or self.backups.is_symlink():
             return 0
         backup_root = self.backups.resolve()
-        if backup_root != (self.root / "library").resolve() / "editor-backups":
+        if backup_root != (self.root / self.library_dir).resolve() / "editor-backups":
             return 0
         cutoff_day = date.today() - timedelta(days=BACKUP_RETENTION_DAYS)
         cutoff_time = time.time() - BACKUP_RETENTION_DAYS * 24 * 60 * 60
@@ -382,6 +402,10 @@ class LibraryEditorStore(CoverStoreMixin):
             r'cardId:\s*(\d+),\s*name:\s*"([^"]+)"', source)}
 
     def save_draft(self, value):
+        with self._publish_lock:
+            return self._save_draft(value)
+
+    def _save_draft(self, value):
         draft_id = _id(value.get("id"))
         existing = self.get_draft(draft_id) if self.draft_path(draft_id).exists() else None
         if existing and existing.get("published_hash") != value.get("published_hash"):
@@ -389,13 +413,15 @@ class LibraryEditorStore(CoverStoreMixin):
         doc = value.get("doc")
         if len(json_bytes(doc)) > MAX_JSON:
             raise EditorError("文章草稿过大")
-        document_blocks(doc, draft_id, lambda name: f"/draft-assets/{draft_id}/{name}")
+        document_blocks(doc, draft_id, lambda name: self.asset_url(draft_id, name))
         start = value.get("date_start") or ""
         if start:
             self._week(start)
         source = value.get("source")
         if source not in ("main", "extra", "easter"):
             raise EditorError("请选择正篇、番外或奇遇")
+        if self.language == 'en' and source == 'easter':
+            raise EditorError('英文图书馆仅支持正篇和番外')
         if source == "easter" and start:
             raise EditorError("奇遇不属于某一期")
         pair = value.get("pair_card_ids") or []
@@ -413,11 +439,11 @@ class LibraryEditorStore(CoverStoreMixin):
             raise EditorError("谬误标记格式无效")
         draft = {"has_errors": value.get("has_errors", False), "id": draft_id, "date_start": start, "title": str(value.get("title") or "")[:200],
                  "source": source, "characters": [] if source == "easter" else
-                 list(dict.fromkeys(TAG_ALIASES.get(x.strip(), x.strip()) for x in characters if x.strip())),
+                 list(dict.fromkeys((x.strip() if self.language == 'en' else TAG_ALIASES.get(x.strip(), x.strip())) for x in characters if x.strip())),
                  "pair_card_ids": sorted(pair),
                  "doc": doc, "published_hash": existing.get("published_hash") if existing else None,
                  "updated_at": datetime.now().isoformat(timespec="seconds")}
-        for key in ('image_names', 'image_next', 'image_prefix'):
+        for key in ('image_names', 'image_next', 'image_prefix', 'legacy_id', 'review_note'):
             if existing and key in existing:
                 draft[key] = existing[key]
         atomic_write(self.draft_path(draft_id), json_bytes(draft))
@@ -443,13 +469,18 @@ class LibraryEditorStore(CoverStoreMixin):
         name = f"{uuid.uuid4().hex}.{ext}"
         path = self.drafts / "assets" / draft_id / name
         atomic_write(path, raw)
-        return {"src": f"/draft-assets/{draft_id}/{name}"}
+        return {"src": self.asset_url(draft_id, name)}
 
     def delete_draft(self, draft_id):
+        with self._publish_lock:
+            return self._delete_draft(draft_id)
+
+    def _delete_draft(self, draft_id):
         draft = self.get_draft(draft_id)
         library, _ = self.library()
         if draft.get("published_hash") or any(
-                a.get("id") == "editor-" + draft_id for a in library["articles"]):
+                a.get("id") == "editor-" + draft_id or a.get("editor_draft_id") == draft_id
+                for a in library["articles"]):
             raise EditorError("已发布文章的草稿不能删除；请保留它用于后续修改。", HTTPStatus.CONFLICT)
         assets = self.drafts / "assets" / draft_id
         if assets.is_dir():
@@ -462,7 +493,7 @@ class LibraryEditorStore(CoverStoreMixin):
     def preview(self, draft):
         draft_id = _id(draft.get("id"))
         blocks = document_blocks(draft.get("doc"), draft_id,
-                                 lambda name: f"/draft-assets/{draft_id}/{name}")
+                                 lambda name: self.asset_url(draft_id, name))
         for src in self._image_paths(blocks):
             name = _asset_name(src, draft_id)
             if not (self.drafts / "assets" / draft_id / name).is_file():
@@ -512,7 +543,7 @@ class LibraryEditorStore(CoverStoreMixin):
         title = draft.get("title", "").strip()
         if not title:
             raise EditorError("请填写篇目标题")
-        article_id = "editor-" + draft_id
+        article_id = draft.get('legacy_id') or "editor-" + draft_id
         existing = next((a for a in library["articles"] if a.get("id") == article_id), None)
         if existing:
             if existing.get("origin") != "editor" or existing.get("editor_draft_id") != draft_id:
@@ -582,12 +613,15 @@ class LibraryEditorStore(CoverStoreMixin):
                    "source": draft["source"], "has_errors": draft.get("has_errors", False),
                    "origin": "editor", "editor_draft_id": draft_id,
                    "paragraphs": blocks}
+        if self.language == 'en':
+            article['published_at'] = (existing or {}).get('published_at') or datetime.now().astimezone().isoformat(timespec='microseconds')
+            article['updated_at'] = datetime.now().astimezone().isoformat(timespec='microseconds')
         if is_easter:
             article["pair_card_ids"] = sorted(pair)
         else:
             article["date_start"] = start.isoformat()
-            article["date_end"] = end.isoformat()
-        if draft["source"] == "main":
+            article["date_end"] = start.isoformat() if self.language == 'en' else end.isoformat()
+        if draft["source"] == "main" and self.language != 'en':
             article["episode"] = int(f"{start.month}{start.day:02d}")
         if existing and existing.get("date_start") == (start.isoformat() if start else None):
             library["articles"][library["articles"].index(existing)] = article
@@ -652,7 +686,15 @@ class LibraryEditorStore(CoverStoreMixin):
 
 
 def handler_for(store, token, session=None):
+    english_store = LibraryEditorStore(store.root, language='en')
+
     class Handler(SimpleHTTPRequestHandler):
+        def selected_store(self):
+            language = parse_qs(urlsplit(self.path).query).get('library', ['zh'])[0]
+            if language not in ('zh', 'en'):
+                raise EditorError('图书馆目标无效')
+            return english_store if language == 'en' else store
+
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=str(store.root), **kwargs)
 
@@ -705,8 +747,8 @@ def handler_for(store, token, session=None):
                     except (ConnectionError, OSError):
                         pass
                     return
-                if route.path == "/library.html" and session is not None:
-                    html = (store.root / "library.html").read_text(encoding="utf-8")
+                if route.path in ("/library.html", "/library-en.html") and session is not None:
+                    html = (store.root / route.path.lstrip('/')).read_text(encoding="utf-8")
                     html = html.replace("</head>", '<script src="/editor/session.js" '
                         f'data-preview="true" data-token="{token}"></script></head>', 1)
                     body = html.encode("utf-8")
@@ -720,19 +762,23 @@ def handler_for(store, token, session=None):
                 if route.path == "/api/covers":
                     return self._json(store.cover_state())
                 if route.path == "/api/state":
-                    return self._json(store.state())
+                    return self._json(self.selected_store().state())
                 if route.path == "/api/draft":
                     draft_id = parse_qs(route.query).get("id", [""])[0]
-                    return self._json(store.get_draft(draft_id))
+                    return self._json(self.selected_store().get_draft(draft_id))
                 if route.path.startswith("/draft-assets/"):
                     parts = route.path.split("/")
+                    asset_library = 'library'
+                    if len(parts) == 5 and parts[2] == 'en':
+                        asset_library = 'library-en'
+                        parts.pop(2)
                     if len(parts) != 4:
                         raise EditorError("图片路径无效")
                     draft_id = _id(parts[2])
                     name = parts[3]
                     if not IMAGE_RE.fullmatch(name):
                         raise EditorError("图片路径无效")
-                    self.path = "/library/editor-drafts/assets/" + draft_id + "/" + name
+                    self.path = f"/{asset_library}/editor-drafts/assets/" + draft_id + "/" + name
                 return super().do_GET()
             except (EditorError, OSError, ValueError) as error:
                 self._error(error)
@@ -751,21 +797,22 @@ def handler_for(store, token, session=None):
                     raise EditorError("请求过大或为空")
                 payload = json.loads(self.rfile.read(length))
                 route = urlsplit(self.path).path
+                target = self.selected_store()
                 if route == "/api/browser-close" and session is not None:
                     session.leave(_id(payload.get("document")))
                     result = {"ok": True}
                 elif route.startswith('/api/covers/'):
                     result = store.cover_action(route.rsplit('/', 1)[-1], payload)
                 elif route == "/api/draft":
-                    result = store.save_draft(payload)
+                    result = target.save_draft(payload)
                 elif route == "/api/image":
-                    result = store.save_image(_id(payload.get("id")), payload.get("data"))
+                    result = target.save_image(_id(payload.get("id")), payload.get("data"))
                 elif route == "/api/delete-draft":
-                    result = store.delete_draft(_id(payload.get("id")))
+                    result = target.delete_draft(_id(payload.get("id")))
                 elif route == "/api/preview":
-                    result = store.preview(payload)
+                    result = target.preview(payload)
                 elif route == "/api/publish":
-                    result = store.publish(_id(payload.get("id")), payload.get("libraryHash"))
+                    result = target.publish(_id(payload.get("id")), payload.get("libraryHash"))
                 else:
                     raise EditorError("接口不存在", HTTPStatus.NOT_FOUND)
                 self._json(result)

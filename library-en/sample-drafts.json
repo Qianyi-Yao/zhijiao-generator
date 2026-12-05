@@ -1,0 +1,228 @@
+[
+  {
+    "id": "afdf22c0718258ca9602d71d23543c52",
+    "legacy_id": "2026-12-03-davies-sisters",
+    "title": "The Davies Sisters",
+    "date_start": "2026-12-03",
+    "source": "main",
+    "characters": [],
+    "has_errors": true,
+    "pair_card_ids": [],
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "DRAFT — Prototype content. Verify all sources, quotations, names, question numbers and personal experiences before publication."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Unverified source: Cambridge IELTS 19 · Test 1 · Passage 1"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Sample entry. Replace this paragraph with your own notes on the passage."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "content": [
+            {
+              "type": "text",
+              "text": "What I got wrong"
+            }
+          ],
+          "attrs": {
+            "level": 5
+          }
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "I treated "
+            },
+            {
+              "type": "text",
+              "text": "any",
+              "marks": [
+                {
+                  "type": "italic"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " as singular-only, so a plural noun after it looked wrong. It is not: "
+            },
+            {
+              "type": "text",
+              "text": "any",
+              "marks": [
+                {
+                  "type": "italic"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " takes both singular and plural."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Second, I answered Q28 before reading the final paragraph, which is where the answer actually was."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "content": [
+            {
+              "type": "text",
+              "text": "What I looked up"
+            }
+          ],
+          "attrs": {
+            "level": 5
+          }
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The sisters' paintings lead back to "
+            },
+            {
+              "type": "text",
+              "text": "Impressionism",
+              "marks": [
+                {
+                  "type": "link",
+                  "attrs": {
+                    "href": "#article=impressionism"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " and to the painter "
+            },
+            {
+              "type": "text",
+              "text": "Gwen John",
+              "marks": [
+                {
+                  "type": "link",
+                  "attrs": {
+                    "href": "#article=gwen-john"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ]
+        }
+      ]
+    },
+    "published_hash": null,
+    "updated_at": "2026-12-03T00:00:00",
+    "review_note": "Prototype sample — verification required."
+  },
+  {
+    "id": "5bd07c6dc0a3536daa70dd33d85e202d",
+    "legacy_id": "impressionism",
+    "title": "Impressionism",
+    "date_start": "2026-12-03",
+    "source": "extra",
+    "characters": [],
+    "has_errors": false,
+    "pair_card_ids": [],
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "DRAFT — Prototype content. Verify all sources, quotations, names, question numbers and personal experiences before publication."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Sample entry. Replace this paragraph with your own account of the movement: where the name came from, what the painters were reacting against, and why it shows up in this passage."
+            }
+          ]
+        }
+      ]
+    },
+    "published_hash": null,
+    "updated_at": "2026-12-03T00:00:00",
+    "review_note": "Prototype sample — verification required."
+  },
+  {
+    "id": "4a852eb4d5c65e7fab26e738c9da9a7e",
+    "legacy_id": "gwen-john",
+    "title": "Gwen John",
+    "date_start": "2026-12-03",
+    "source": "extra",
+    "characters": [],
+    "has_errors": false,
+    "pair_card_ids": [],
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "DRAFT — Prototype content. Verify all sources, quotations, names, question numbers and personal experiences before publication."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Sample entry. Replace this paragraph with who she was, what she painted, and why she is worth remembering here."
+            }
+          ]
+        }
+      ]
+    },
+    "published_hash": null,
+    "updated_at": "2026-12-03T00:00:00",
+    "review_note": "Prototype sample — verification required."
+  }
+]

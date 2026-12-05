@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "articles": [
+    {
+      "id": "2026-12-03-davies-sisters",
+      "title": "The Davies Sisters",
+      "characters": [],
+      "source": "main",
+      "has_errors": true,
+      "origin": "editor",
+      "editor_draft_id": "afdf22c0718258ca9602d71d23543c52",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Passage Source",
+              "bold": true,
+              "italic": false,
+              "strike": false,
+              "color": null,
+              "font": null
+            },
+            {
+              "text": ": IELTS Academic Authentic Practice Tests 21 - Test 1 - Reading Passage 1",
+              "bold": false,
+              "italic": false,
+              "strike": false,
+              "color": null,
+              "font": null
+            }
+          ]
+        },
+        {
+          "type": "quote",
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "text": "Commentators have often described the sisters as unlikely pioneer collectors. Much is made of their isolation in rural Wales and the fact that they ",
+                  "bold": false,
+                  "italic": false,
+                  "strike": false,
+                  "color": null,
+                  "font": null
+                },
+                {
+                  "text": "didn't make friends with",
+                  "bold": false,
+                  "italic": false,
+                  "strike": false,
+                  "color": null,
+                  "font": null,
+                  "background": "#F0E4BD"
+                },
+                {
+                  "text": " artists or gallery owners.",
+                  "bold": false,
+                  "italic": false,
+                  "strike": false,
+                  "color": null,
+                  "font": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "runs": [
+                  {
+                    "text": "were not considered typical collectors - they lived in isolation in the country side and did not have any (Q7)",
+                    "bold": false,
+                    "italic": false,
+                    "strike": false,
+                    "color": null,
+                    "font": null
+                  },
+                  {
+                    "text": "friends",
+                    "bold": false,
+                    "italic": false,
+                    "strike": false,
+                    "color": "#38556F",
+                    "font": null
+                  },
+                  {
+                    "text": " who ",
+                    "bold": false,
+                    "italic": false,
+                    "strike": false,
+                    "color": null,
+                    "font": null
+                  },
+                  {
+                    "text": "were artists",
+                    "bold": false,
+                    "italic": false,
+                    "strike": false,
+                    "color": null,
+                    "font": null,
+                    "background": "#F0E4BD"
+                  },
+                  {
+                    "text": ".",
+                    "bold": false,
+                    "italic": false,
+                    "strike": false,
+                    "color": null,
+                    "font": null
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "runs": [
+            {
+              "text": "any + plural form",
+              "bold": false,
+              "italic": false,
+              "strike": false,
+              "color": "#38556F",
+              "font": null
+            },
+            {
+              "text": "✅️",
+              "bold": false,
+              "italic": false,
+              "strike": false,
+              "color": null,
+              "font": null
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "runs": [
+                  {
+                    "text": "(Q13) The Davies sisters bought French Impressionist art during a period when very few people were doing so. ",
+                    "bold": false,
+                    "italic": false,
+                    "strike": false,
+                    "color": null,
+                    "font": null
+                  },
+                  {
+                    "text": "TRUE",
+                    "bold": false,
+                    "italic": false,
+                    "strike": false,
+                    "color": "#38556F",
+                    "font": null
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "runs": [
+            {
+              "text": "Given in",
+              "bold": false,
+              "italic": false,
+              "strike": false,
+              "color": null,
+              "font": null
+            }
+          ]
+        },
+        {
+          "type": "quote",
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "text": "The sisters collected French Impressionist paintings at a time when such art was routinely ignored by individuals and institutions alike.",
+                  "bold": false,
+                  "italic": false,
+                  "strike": false,
+                  "color": null,
+                  "font": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "runs": []
+        }
+      ],
+      "published_at": "2026-12-03T17:47:48.983063+08:00",
+      "updated_at": "2026-12-03T17:52:28.354162+08:00",
+      "date_start": "2026-12-03",
+      "date_end": "2026-12-03"
+    }
+  ]
+}

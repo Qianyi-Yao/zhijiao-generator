@@ -20,3 +20,6 @@ library/editor-backups/
 miniprogram/
 sync-miniprogram-library.cjs
 /长图转剪映草稿/
+
+library-en/editor-drafts/
+library-en/editor-backups/

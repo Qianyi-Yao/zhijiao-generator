@@ -231,6 +231,9 @@ input, select { width: 100%; border: 1px solid var(--line); border-radius: 7px; 
 
 /* Shared button rows: compact controls, consistent baselines, safe wrapping. */
 .top-actions, .writing-actions { align-items: center; flex-wrap: wrap; gap: 8px; }
+.top-actions > label { display: flex; align-items: center; gap: 8px; white-space: nowrap; min-width: 0; }
+.top-actions > label select { width: auto; min-width: 150px; height: 36px; padding: 6px 10px; font-size: 13px; line-height: 22px; }
+.top-actions > a, .top-actions > #saveStatus { display: inline-flex; align-items: center; min-height: 36px; line-height: 22px; }
 .top-actions button, .writing-actions button { min-height: 36px; padding: 6px 10px; font-size: 13px; line-height: 22px; white-space: nowrap; }
 .article-actions { border-top: 0; padding-top: 0; padding-bottom: 12px; }
 .article-actions #hasErrors { margin-right: auto; }
@@ -304,3 +307,7 @@ input, select { width: 100%; border: 1px solid var(--line); border-radius: 7px; 
 .editor-captioned-image figcaption, .editor-figure-caption { color: #666666; font-size: 85%; text-align: center; line-height: 1.6; margin-top: 5px; overflow-wrap: anywhere; contain: inline-size; }
 .editor-media-image { width: 180px; max-width: 100%; }
 .editor-captioned-image figcaption { cursor: pointer; }
+
+/* Fixed toolbar layout: reserve space outside the editable document. */
+#contextToolbarDock .context-toolbar { position: static; max-width: 100%; box-sizing: border-box; box-shadow: none; margin: 6px 0; }
+#tableToolbar.collapsed [data-command] { display: none; }

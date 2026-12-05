@@ -8,12 +8,13 @@
   <link rel="icon" type="image/png" href="/ui/zhijiaoquan-icon.png">
   <link rel="stylesheet" href="/vendor/flatpickr/flatpickr.min.css">
   <link rel="stylesheet" href="/editor/style.css">
+  <link rel="stylesheet" href="/editor/english.css">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 </head>
 <body>
   <header class="topbar">
     <div><h1>图书馆编辑器</h1><p>本地写作 · 草稿自动保存 · 逐篇发布</p></div>
-    <div class="top-actions"><span id="saveStatus" role="status">正在载入…</span><button id="refreshLibrary" type="button">重新读取图书馆</button><a href="/library.html" target="_blank" rel="noopener">打开网页图书馆 ↗</a></div>
+    <div class="top-actions"><label>写作目标<select id="libraryTarget"><option value="zh">中文图书馆</option><option value="en">英文图书馆</option></select></label><span id="saveStatus" role="status">正在载入…</span><button id="refreshLibrary" type="button">重新读取图书馆</button><a id="openLibrary" href="/library.html" target="_blank" rel="noopener">打开网页图书馆 ↗</a></div>
   </header>
   <main class="workspace">
     <aside class="sidebar">
@@ -34,7 +35,7 @@
           <label>篇目标题<input id="title" type="text" maxlength="200" placeholder="例如：关于……"></label>
           <label id="regularSourceField">分类<select id="source"><option value="main">正篇</option><option value="extra">番外</option></select></label>
           <div id="easterSourceField" class="source-readonly" hidden>分类<strong>奇遇</strong></div>
-          <label id="dateField">所属期起始日期<input id="dateStart" type="date"></label>
+          <label id="dateField"><span id="dateLabel">所属期起始日期</span><input id="dateStart" type="date"></label>
           <div id="pairFields" class="pair-fields wide" hidden>
             <div class="pair-search"><label for="pairFirstSearch">人物一</label><input id="pairFirst" type="hidden"><input id="pairFirstSearch" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pairFirstResults" placeholder="搜索姓名或编号" autocomplete="off"><div id="pairFirstResults" class="pair-results" role="listbox" hidden></div></div>
             <div class="pair-search"><label for="pairSecondSearch">人物二</label><input id="pairSecond" type="hidden"><input id="pairSecondSearch" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pairSecondResults" placeholder="搜索姓名或编号" autocomplete="off"><div id="pairSecondResults" class="pair-results" role="listbox" hidden></div></div>
@@ -86,9 +87,9 @@
           </div></div>
         </div>
         <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
-        <div id="editor" aria-label="文章正文">
+        <div id="contextToolbarDock" aria-label="当前对象工具">
           <div id="tableToolbar" class="context-toolbar" role="toolbar" aria-label="表格操作" hidden>
-            <span>表格</span>
+            <button id="toggleTableTools" type="button" aria-expanded="true">收起表格工具</button>
             <button data-command="rowBefore" type="button">上方加行</button><button data-command="rowAfter" type="button">下方加行</button>
             <button data-command="columnBefore" type="button">左侧加列</button><button data-command="columnAfter" type="button">右侧加列</button>
             <button data-command="deleteRow" type="button">删行</button><button data-command="deleteColumn" type="button">删列</button>
@@ -99,6 +100,7 @@
             <span>图片</span><button id="editImageCaption" type="button">小标题</button><button id="convertImage" type="button">转为左图右文</button>
           </div>
         </div>
+        <div id="editor" aria-label="文章正文"></div>
         <div id="bottomToolbarMount"></div>
         <div class="writing-actions"><button id="deleteDraft" type="button">删除未发布草稿</button><button id="saveDraft" type="button">保存草稿</button><button id="publish" type="button" class="primary">发布这篇到网页图书馆</button></div>
         <p id="message" role="status" aria-live="polite"></p>
@@ -197,6 +199,6 @@
   <script src="/vendor/flatpickr/flatpickr.min.js"></script>
   <script src="/vendor/flatpickr/zh.js"></script>
   <script src="/characters.js"></script>
-  <script src="/editor/bundle.js?v=20261101-selected-week-4"></script>
+  <script src="/editor/bundle.js?v=20261203-reading-ui-2"></script>
 </body>
 </html>

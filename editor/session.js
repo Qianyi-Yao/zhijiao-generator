@@ -31,7 +31,7 @@
     const anchor = event.target.closest('a[href]');
     if (!anchor) return;
     const url = new URL(anchor.href, location.href);
-    if (url.origin !== location.origin || url.pathname !== '/library.html') return;
+    if (url.origin !== location.origin || !['/library.html', '/library-en.html'].includes(url.pathname)) return;
     if (anchor.target !== '_blank' && !event.ctrlKey && !event.metaKey && event.button !== 1) return;
     event.preventDefault();
     const child = window.open(url.href, '_blank');

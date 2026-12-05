@@ -11,6 +11,42 @@ import { buildRelationshipData, createRelationshipView } from './relationship-gr
 
 const $ = id => document.getElementById(id);
 const token = new URLSearchParams(location.search).get('token') || '';
+const english = new URLSearchParams(location.search).get('library') === 'en';
+const libraryPage = english ? '/library-en.html' : '/library.html';
+document.body.dataset.library = english ? 'en' : 'zh';
+$('libraryTarget').value = english ? 'en' : 'zh';
+$('openLibrary').href = libraryPage;
+$('libraryTarget').addEventListener('change', async () => {
+  try {
+    if (draft && dirty) await saveNow();
+    await writeChain;
+    const url = new URL(location.href);
+    url.searchParams.set('library', $('libraryTarget').value);
+    location.assign(url.href);
+  } catch (error) {
+    $('libraryTarget').value = english ? 'en' : 'zh';
+    message(error.message, true);
+  }
+});
+function localToday() {
+  return flatpickr.formatDate(new Date(), 'Y-m-d');
+}
+if (english) {
+  $('dateLabel').textContent = '发表日期';
+  $('hasErrors').textContent = 'Mistake Notes';
+  $('source').options[0].textContent = 'Reading Notes';
+  $('source').options[1].textContent = 'Essays';
+  $('characters').placeholder = '例如：Gwendoline Davies、Margaret Davies';
+  $('weekPicker').previousElementSibling.textContent = '按日查找篇目';
+  $('weekPicker').setAttribute('aria-label', '选择发表日期');
+  $('weekPicker').placeholder = '选择日期';
+  $('currentWeek').textContent = '所有日期';
+  $('emptyState').textContent = '从左侧打开草稿，或新建一篇英文文章。';
+  $('publish').textContent = '发布这篇到英文图书馆';
+  document.querySelector('.sidebar-note').textContent = '草稿和原始图片保存在本机。发布后可回来继续修改。';
+  document.querySelector('.preview-panel > p').textContent = '按英文图书馆的字体和配色预览正文，发布后可打开网页查看。';
+  $('draftList').setAttribute('aria-label', '英文图书馆草稿');
+}
 const emptyDoc = () => ({ type: 'doc', content: [{ type: 'paragraph' }] });
 const characterById = new Map(characters.filter(item => Number.isInteger(item.cardId)).map(item => [item.cardId, item]));
 const dynastyByName = new Map(characters.map(item => [item.name, item.dynasty || '未归类']));
@@ -101,7 +137,7 @@ function scheduleFigureNumbers() {
 function refreshFigureNumbers() {
   let number = 0;
   editor.view.dom.querySelectorAll('[data-figure-caption]').forEach(label => {
-    const text = `图${++number}${label.dataset.caption ? ' ' + label.dataset.caption : ''}`;
+    const text = `${english ? 'Fig. ' : '图'}${++number}${label.dataset.caption ? ' ' + label.dataset.caption : ''}`;
     if (label.textContent !== text) label.textContent = text;
   });
 }
@@ -358,17 +394,18 @@ function initCalendar() {
     onChange(dates) {
       if (!dates.length) return;
       const day = dates[0];
-      selectedWeek = currentWeek(`${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`);
+      selectedWeek = english ? flatpickr.formatDate(day, 'Y-m-d') : currentWeek(flatpickr.formatDate(day, 'Y-m-d'));
       calendar.redraw();
       renderDrafts();
     },
     onDayCreate(_dates, _value, _instance, day) {
       const date = day.dateObj;
       const week = currentWeek(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`);
-      if (week === selectedWeek) day.classList.add('library-week');
+      if (!english && week === selectedWeek) day.classList.add('library-week');
     }
   });
-  selectWeek(todayWeek());
+  if (english) renderDrafts();
+  else selectWeek(todayWeek());
 }
 function tagsFromInput() {
   return [...new Set($('characters').value.split(/[、,，;；]/).map(x => x.trim()).filter(Boolean))];
@@ -481,6 +518,7 @@ document.addEventListener('pointerdown', event => {
   }
 });
 async function api(path, body) {
+  path += (path.includes('?') ? '&' : '?') + 'library=' + (english ? 'en' : 'zh');
   const response = await fetch(path, body === undefined ? { cache: 'no-store' } : {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Editor-Token': token },
     body: JSON.stringify(body)
@@ -611,7 +649,7 @@ function renderRuns(runs) {
   return parts.join('');
 }
 function imageHtml(path, alt = '考据配图', meta = null) {
-  const src = path.startsWith('/') ? path : `/library/${path}`;
+  const src = path.startsWith('/') ? path : `/${english ? 'library-en' : 'library'}/${path}`;
   const image = `<img src="${esc(src)}" alt="${esc(alt)}">`;
   return meta?.number ? `<figure class="captioned-image">${image}<figcaption>图${Number(meta.number)}${meta.caption ? ' ' + esc(meta.caption) : ''}</figcaption></figure>` : image;
 }
@@ -644,6 +682,15 @@ function renderPreview(current, blocks) {
   const frame = $('preview');
   const doc = frame.contentDocument;
   if (!doc?.body) return;
+  if (english) {
+    const renderer = frame.contentWindow.ReadingLibrary;
+    if (!renderer) return;
+    renderer.setEntries(state.articles);
+    const entry = { ...current, id: current.legacy_id || 'editor-' + current.id };
+    doc.body.innerHTML = `<div class="library-wrap"><article class="article-card open"><div class="article-head">${renderer.articleHead(entry)}</div><div class="article-body">${blocks.map(renderer.renderParagraph).join('')}</div></article></div>`;
+    renderer.renderMath(doc.body);
+    return;
+  }
   const isEaster = current.source === 'easter';
   const start = current.date_start || '未选择日期';
   let end = '';
@@ -668,7 +715,16 @@ function renderPreview(current, blocks) {
   renderMath(doc.body);
 }
 async function preparePreview() {
-  const html = await fetch('/library.html', { cache: 'no-store' }).then(response => response.text());
+  const html = await fetch(libraryPage, { cache: 'no-store' }).then(response => response.text());
+  if (english) {
+    const frame = $('preview');
+    frame.onload = () => {
+      frame.contentDocument.addEventListener('click', event => { if (event.target.closest('a,button')) event.preventDefault(); });
+      schedulePreview();
+    };
+    frame.srcdoc = html.replace('<head>', '<head><base href="/"><script>window.READING_PREVIEW = true;<\/script>');
+    return;
+  }
   const page = new DOMParser().parseFromString(html, 'text/html');
   libraryCss = [...page.querySelectorAll('style')].map(style => style.textContent).join('\n');
   $('preview').srcdoc = `<!doctype html><html lang="zh-CN"><head><base href="/"><meta charset="utf-8"><link rel="stylesheet" href="/vendor/katex/katex.min.css"><style>${libraryCss}</style><style>.media-row{flex-direction:row}.media-imgs{flex:0 0 min(180px,35%);width:min(180px,35%)}</style></head><body></body></html>`;
@@ -684,6 +740,14 @@ function draftButton(item) {
   return `<button type="button" data-draft="${esc(item.id)}" class="${draft?.id === item.id ? 'active' : ''}">${esc(item.title || '未命名篇目')}<small>${item.source === 'easter' ? '奇遇' : item.source === 'extra' ? '番外' : '正篇'} · ${item.published_hash ? '已发布，可修改' : '草稿'}</small></button>`;
 }
 function renderDrafts() {
+  if (english) {
+    const matching = state.drafts.filter(item => !selectedWeek || item.date_start === selectedWeek);
+    $('weekPicker').value = selectedWeek;
+    $('weekLabel').textContent = selectedWeek || '所有日期';
+    $('currentWeek').disabled = !selectedWeek;
+    $('draftList').innerHTML = matching.length ? matching.map(draftButton).join('') : '<p class="draft-empty">当天还没有篇目。</p>';
+    return;
+  }
   const regular = state.drafts.filter(item => item.source !== 'easter' && item.date_start === selectedWeek);
   const easter = state.drafts.filter(item => item.source === 'easter');
   $('weekPicker').value = selectedWeek + ' 至 ' + weekEnd(selectedWeek);
@@ -829,6 +893,7 @@ function closeRelationshipGraph() {
   $('relationshipOpen').focus();
 }
 async function loadScores() {
+  if (english) return;
   const releaseRequest = fetch('/library/data/character_release_dates.json', { cache: 'no-store' })
     .then(async response => {
       if (!response.ok) throw new Error(`读取实装时间失败 (${response.status})`);
@@ -895,10 +960,11 @@ async function refreshState() {
 function updateArticleLink() {
   const button = $('viewArticle');
   button.disabled = !draft?.published_hash;
+  if (english) { button.title = button.disabled ? '发布后即可在英文图书馆查看' : '查看已发布的英文篇目'; return; }
   button.title = button.disabled ? '发布后即可在图书馆查看并生成 PNG' : '查看已发布篇目并生成 PNG';
 }
 $('viewArticle').addEventListener('click', () => {
-  if (draft?.published_hash) window.open('/library.html#article=' + encodeURIComponent('editor-' + draft.id), '_blank', 'noopener');
+  if (draft?.published_hash) window.open(libraryPage + '#article=' + encodeURIComponent(draft.legacy_id || 'editor-' + draft.id), '_blank', 'noopener');
 });
 async function openDraft(id) {
   if (draft && dirty) await saveNow();
@@ -923,18 +989,19 @@ async function openDraft(id) {
   $('editing').hidden = false;
   $('deleteDraft').hidden = Boolean(loaded.published_hash);
   updateArticleLink();
-  message(loaded.published_hash ? '这篇已发布；修改后可再次发布，原文章 ID 会保留。' : '草稿仅保存在本机，确认后再发布。');
+  message(loaded.review_note || (loaded.published_hash ? '这篇已发布；修改后可再次发布，原文章 ID 会保留。' : '草稿仅保存在本机，确认后再发布。'));
   status('草稿已载入');
   renderDrafts();
   schedulePreview();
 }
 async function newArticle() {
-  const date = selectedWeek || todayWeek();
+  const date = selectedWeek || (english ? localToday() : todayWeek());
   if (draft && dirty) await saveNow();
   const id = crypto.randomUUID().replaceAll('-', '');
   const created = await api('/api/draft', { id, date_start: date, title: '',
     source: 'main', characters: [], doc: emptyDoc(), published_hash: null });
-  selectWeek(date);
+  if (english) { selectedWeek = date; calendar.setDate(date, false); }
+  else selectWeek(date);
   await refreshState();
   await openDraft(created.id);
   $('title').focus();
@@ -953,7 +1020,7 @@ const commands = {
   bold: () => editor.chain().focus().toggleBold().run(),
   italic: () => editor.chain().focus().toggleItalic().run(),
   strike: () => editor.chain().focus().toggleStrike().run(),
-  quoteFont: () => editor.chain().focus().setFontFamily('LXGWWenKai').run(),
+  quoteFont: () => editor.chain().focus().setFontFamily(english ? 'Literata Regular' : 'LXGWWenKai').run(),
   bodyFont: () => editor.chain().focus().unsetFontFamily().run(),
   clearColor: () => editor.chain().focus().unsetColor().run(),
   clearHighlight: () => editor.chain().focus().unsetHighlight().run(),
@@ -1070,19 +1137,16 @@ function updateContextToolbar() {
       merge: 'mergeCells', split: 'splitCell', deleteTable: 'deleteTable'
     };
     for (const button of tableToolbar.querySelectorAll('[data-command]')) {
-      button.disabled = !editor.can().chain().focus()[checks[button.dataset.command]]().run();
+      button.disabled = !editor.can()[checks[button.dataset.command]]();
     }
   }
-  const active = inTable ? tableToolbar : imageSelected ? imageToolbar : null;
-  if (!active) return;
-  const position = editor.state.selection.from;
-  const located = editor.view.domAtPos(position).node;
-  const element = located.nodeType === globalThis.Node.TEXT_NODE ? located.parentElement : located;
-  const anchor = inTable ? element?.closest('table') : element?.closest('img');
-  if (!anchor) { active.style.top = '0px'; return; }
-  const container = $('editor').getBoundingClientRect(), rect = anchor.getBoundingClientRect();
-  active.style.top = `${Math.max(0, rect.top - container.top + $('editor').scrollTop - active.offsetHeight - 5)}px`;
+  // Context controls occupy their own layout row, never overlay document content.
 }
+$('toggleTableTools').addEventListener('click', () => {
+  const collapsed = $('tableToolbar').classList.toggle('collapsed');
+  $('toggleTableTools').setAttribute('aria-expanded', String(!collapsed));
+  $('toggleTableTools').textContent = collapsed ? '展开表格工具' : '收起表格工具';
+});
 editor.on('selectionUpdate', updateContextToolbar);
 editor.on('transaction', ({transaction}) => { if (transaction.docChanged) scheduleFigureNumbers(); });
 $('editImageCaption').onclick = () => {
@@ -1216,7 +1280,10 @@ $('hasErrors').addEventListener('click', () => {
 $('source').addEventListener('change', () => { updateSourceFields(); changed(); });
 $('newArticle').addEventListener('click', () => newArticle().catch(error => message(error.message, true)));
 $('newEaster').addEventListener('click', () => encounterAction(() => newEaster()));
-$('currentWeek').addEventListener('click', () => selectWeek(todayWeek()));
+$('currentWeek').addEventListener('click', () => {
+  if (english) { selectedWeek = ''; calendar.clear(false); renderDrafts(); }
+  else selectWeek(todayWeek());
+});
 $('scoreRangeClear').addEventListener('click', () => {
   scoreRangePicker.clear(false);
   scoreSingleBound = 'from';
@@ -1335,6 +1402,8 @@ $('refreshLibrary').addEventListener('click', () => refreshState().then(loadScor
 $('publish').addEventListener('click', async () => {
   if (!draft) return;
   $('publish').disabled = true;
+  document.querySelector('.workspace').inert = true;
+  $('libraryTarget').disabled = true;
   try {
     await saveNow();
     const result = await api('/api/publish', { id: draft.id, libraryHash: state.libraryHash });
@@ -1345,13 +1414,17 @@ $('publish').addEventListener('click', async () => {
     await loadScores();
     message(`发布成功。已备份旧图书馆数据。`);
     const link = document.createElement('a');
-    link.href = `/library.html#article=${encodeURIComponent(result.articleId)}`;
+    link.href = `${libraryPage}#article=${encodeURIComponent(result.articleId)}`;
     link.target = '_blank';
     link.rel = 'noopener';
-    link.textContent = '在图书馆查看并生成长图 ↗';
+    link.textContent = english ? '在英文图书馆查看 ↗' : '在图书馆查看并生成长图 ↗';
     $('message').append(' ', link);
   } catch (error) { message(error.message, true); }
-  finally { $('publish').disabled = false; }
+  finally {
+    $('publish').disabled = false;
+    document.querySelector('.workspace').inert = false;
+    $('libraryTarget').disabled = false;
+  }
 });
 window.addEventListener('beforeunload', event => {
   if (dirty) { event.preventDefault(); event.returnValue = ''; }
@@ -1368,8 +1441,19 @@ async function start() {
   if (characterRoster.length < 2) throw new Error('抽选人物名单不足两人，请检查 CSV 文件。');
   for (const toolbar of toolbars) {
     const input = toolbarControl(toolbar, 'textColor');
-    input.value = '#2E6A67';
+    input.value = english ? '#38556F' : '#2E6A67';
     input.dispatchEvent(new Event('input'));
+    if (english) {
+      const highlight = toolbarControl(toolbar, 'highlightColor');
+      highlight.value = '#F0E4BD';
+      highlight.dispatchEvent(new Event('input'));
+      const quoteButton = toolbar.querySelector('[data-command="quoteFont"]');
+      quoteButton.textContent = '引文正体';
+      quoteButton.title = '选中文字使用 Literata 正体，斜体按钮可切换为斜体';
+      toolbar.querySelector('[data-command="bodyFont"]').title = '恢复正文 Newsreader';
+      toolbar.querySelector('label[for]').textContent = '搜索篇名、人物或日期';
+      toolbarControl(toolbar, 'linkSearch').placeholder = '输入英文篇名、人物或发表日期';
+    }
   }
   await preparePreview();
   initCalendar();

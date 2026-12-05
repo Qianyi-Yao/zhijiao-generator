@@ -1,5 +1,6 @@
 /* Independent issue metadata: does not touch article drafts. */
 (() => {
+  if (new URLSearchParams(location.search).get('library') === 'en') return;
   const dialog = document.getElementById('coverManager');
   const week = document.getElementById('coverWeek');
   const issueSelect = document.getElementById('coverIssueSelect');

@@ -1,0 +1,7 @@
+@font-face { font-family: Geist; src: url('../fonts/reading/Geist-normal.woff2') format('woff2'); font-style: normal; font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Newsreader; src: url('../fonts/reading/Newsreader-normal.woff2') format('woff2'); font-style: normal; font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Newsreader; src: url('../fonts/reading/Newsreader-italic.woff2') format('woff2'); font-style: italic; font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Literata; src: url('../fonts/reading/Literata-normal.woff2') format('woff2'); font-style: normal; font-weight: 200 900; font-display: swap; }
+@font-face { font-family: Literata; src: url('../fonts/reading/Literata-italic.woff2') format('woff2'); font-style: italic; font-weight: 200 900; font-display: swap; }
+@font-face { font-family: 'Literata Regular'; src: url('../fonts/reading/Literata-normal.woff2') format('woff2'); font-style: normal; font-weight: 200 900; font-display: swap; }
+@font-face { font-family: 'Literata Regular'; src: url('../fonts/reading/Literata-italic.woff2') format('woff2'); font-style: italic; font-weight: 200 900; font-display: swap; }
