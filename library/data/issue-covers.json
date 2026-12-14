@@ -97,6 +97,22 @@
       "article_ids": [
         "editor-6c2c82e8389248de96297d7b2df82e1f"
       ]
+    },
+    "2026-11-29": {
+      "week": "2026-11-29",
+      "cover": "library/covers/4fe2c21b9fe24a2397658521c5ebf1fa.png",
+      "video_url": "https://www.bilibili.com/video/BV1hukYzeENj",
+      "article_ids": [
+        "editor-d18be01f3fea413db2ded81e7a9fd1da"
+      ]
+    },
+    "2026-12-06": {
+      "week": "2026-12-06",
+      "cover": "library/covers/9ae4bbb0b0104aa1b827f76fc7845c47.png",
+      "video_url": "https://www.bilibili.com/video/BV1JiyPzgEZT",
+      "article_ids": [
+        "editor-144442585ba5464681d2925a6305ac16"
+      ]
     }
   }
 }
